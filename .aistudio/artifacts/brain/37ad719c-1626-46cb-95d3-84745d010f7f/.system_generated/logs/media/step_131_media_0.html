@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>follow — Copy India's Top Investors & Mutual Funds</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              800: '#1E293B',
+              900: '#0F172A',
+              950: '#080D1A',
+            },
+            emerald: {
+              450: '#10B981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-navy-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between h-auto py-3 md:h-16 gap-3">
+        
+        <!-- Brand Logo: Parallel Upward Chart Arrows + lowercase 'follow' -->
+        <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-navy-900 dark:bg-emerald-500/15 border border-slate-800 dark:border-emerald-500/30 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <!-- Custom SVG Logo for 'follow' -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="follow logo">
+              <!-- Left shorter upward arrow -->
+              <path d="M5 18L10.5 12.5" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6.5 12.5H10.5V16.5" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Right taller parallel upward arrow -->
+              <path d="M10.5 19L19 10.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M14 10.5H19V15.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Base baseline accent -->
+              <path d="M4 21H20" stroke="#64748B" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white lowercase">follow</span>
+            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">IN BETA</span>
+          </div>
+        </a>
+
+        <!-- Global Search Input -->
+        <div class="relative flex-1 max-w-md order-3 md:order-2 w-full md:w-auto">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="text"
+            id="global-search"
+            oninput="handleSearch(this.value)"
+            placeholder="Search stocks (e.g., Titan, DLF, HDFC) or investors..."
+            class="w-full pl-9 pr-8 py-2 text-sm bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-navy-900 transition-all placeholder:text-slate-400"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Right Controls: Watchlist Counter, Theme Toggle, Connect Broker CTA -->
+        <div class="flex items-center gap-2 sm:gap-3 order-2 md:order-3">
+          <!-- Saved Strategies / Watchlist Pill -->
+          <button onclick="openSavedStrategiesModal()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors">
+            <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+            <span class="hidden sm:inline">Saved</span>
+            <span id="saved-count-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono text-[11px]">0</span>
+          </button>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sun-icon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moon-icon" class="w-4 h-4 block dark:hidden text-navy-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+
+          <!-- Connect Broker CTA -->
+          <button onclick="openBrokerModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white dark:text-navy-950 text-xs sm:text-sm font-semibold shadow-sm transition-all cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 dark:bg-navy-950 animate-pulse"></span>
+            <span>Connect Broker</span>
+            <span class="hidden lg:inline text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/15 dark:bg-navy-950/15">Phase 2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Tabs Bar -->
+      <div class="flex items-center justify-between gap-4 py-2.5 border-t border-slate-100 dark:border-slate-800/80 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1.5" id="category-tabs">
+          <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-navy-900 text-white dark:bg-emerald-500 dark:text-navy-950">
+            All Tracked (6)
+          </button>
+          <button onclick="setCategoryFilter('celebrity')" data-cat="celebrity" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+            Celebrity Investors (4)
+          </button>
+          <button onclick="setCategoryFilter('fund')" data-cat="fund" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800">
+            Mutual Funds (2)
+          </button>
+          <button onclick="setCategoryFilter('deals')" data-cat="deals" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 flex items-center gap-1.5">
+            <span>Fresh Buys & Block Deals</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          </button>
+        </div>
+
+        <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 shrink-0">
+          <span class="font-mono">LATEST DISCLOSURES:</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-200">Q2 FY27 (Sep 2026) & AMC Nov 2026</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Hero / Market Pulse Summary Banner -->
+    <section class="rounded-2xl bg-gradient-to-br from-navy-900 via-navy-900 to-slate-800 text-white p-6 sm:p-7 shadow-lg border border-slate-800 relative overflow-hidden">
+      <!-- Decorative background grid -->
+      <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#10B981 1px, transparent 1px); background-size: 20px 20px;"></div>
+      
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <span>Autopilot-Style Portfolio Tracking for NSE & BSE</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Track & mirror India's sharpest market minds.
+          </h1>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Monitor verified quarterly shareholding disclosures (&gt;1% stakes) from marquee investors alongside monthly AMC disclosures from top mutual funds—and simulate fractional rupee allocations in one click.
+          </p>
+        </div>
+
+        <!-- Aggregate Tracked Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 shrink-0">
+          <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-3.5">
+            <div class="text-[11px] font-mono uppercase text-slate-400">Tracked Capital</div>
+            <div class="text-lg sm:text-xl font-bold font-mono text-white mt-0.5 tabular-nums">₹3,76,975 Cr</div>
+            <div class="text-[11px] text-emerald-400 mt-0.5">6 Flagship Profiles</div>
+          </div>
+          <div class="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-3.5">
+            <div class="text-[11px] font-mono uppercase text-slate-400">Recent Moves</div>
+            <div class="text-lg sm:text-xl font-bold font-mono text-emerald-400 mt-0.5 tabular-nums" id="hero-moves-count">18 Filings</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Sep–Nov 2026 Cycle</div>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-3.5">
+            <div class="text-[11px] font-mono uppercase text-slate-400">Execution Mode</div>
+            <div class="text-sm sm:text-base font-bold text-white mt-1 flex items-center gap-1.5">
+              <span>Simulator Live</span>
+            </div>
+            <button onclick="openBrokerModal()" class="text-[11px] text-emerald-400 hover:underline mt-1 inline-flex items-center gap-1">
+              <span>Broker API Roadmap &rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Investor & Fund Profiles Switcher / Dashboard -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-navy-900 dark:text-white flex items-center gap-2">
+            <span>Tracked Investors & Fund Houses</span>
+            <span id="active-filter-pill" class="hidden text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"></span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Select any profile to inspect top holdings, sector weights, or simulate a copy-portfolio.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clear-investor-selection" onclick="selectInvestor(null)" class="hidden text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-300/70 transition-colors">
+            Show All Profiles
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="profiles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Selected Profile Deep-Dive Banner (Visible when a specific investor/fund is selected) -->
+    <section id="selected-profile-detail" class="hidden rounded-2xl bg-white dark:bg-navy-900 border border-emerald-500/40 dark:border-emerald-500/30 p-5 sm:p-6 shadow-md transition-all">
+      <!-- Populated dynamically when user clicks a card -->
+    </section>
+
+    <!-- Section 2: Live Activity & Recent Transactions Feed -->
+    <section class="space-y-4" id="transactions-section">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-navy-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 class="text-lg font-bold text-navy-900 dark:text-white">Recent Filing Moves & Portfolio Transactions</h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Latest stake additions, fresh entries, trims, and exits across NSE/BSE filings & AMC disclosures.
+          </p>
+        </div>
+
+        <!-- Multi-Faceted Filters -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Investor / Fund Filter Dropdown -->
+          <select id="filter-investor" onchange="applyTransactionFilters()" class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Investors & Funds</option>
+            <option value="rekha">Rekha Jhunjhunwala</option>
+            <option value="kedia">Vijay Kedia</option>
+            <option value="damani">Radhakishan Damani</option>
+            <option value="pabrai">Mohnish Pabrai</option>
+            <option value="ppfas">Parag Parikh Flexi Cap Fund</option>
+            <option value="taurus">Taurus Large Cap Fund</option>
+          </select>
+
+          <!-- Action Type Filter -->
+          <select id="filter-action" onchange="applyTransactionFilters()" class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Action Types</option>
+            <option value="New Buy">New Buy</option>
+            <option value="Stake Increased">Stake Increased</option>
+            <option value="Partial Trim">Partial Trim</option>
+            <option value="Complete Exit">Complete Exit</option>
+          </select>
+
+          <!-- Sector Filter -->
+          <select id="filter-sector" onchange="applyTransactionFilters()" class="text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Sectors</option>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Transactions Feed Table / Responsive Cards -->
+      <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <th class="py-3.5 px-4">Filing Period</th>
+                <th class="py-3.5 px-4">Investor / Fund</th>
+                <th class="py-3.5 px-4">Stock & Ticker</th>
+                <th class="py-3.5 px-4">Sector</th>
+                <th class="py-3.5 px-4">Action</th>
+                <th class="py-3.5 px-4 text-right">Stake / Qty Move</th>
+                <th class="py-3.5 px-4 text-right">Est. Value / Note</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="transactions-empty" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto flex items-center justify-center text-slate-400 mb-3">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">No matching transactions found</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try resetting your search or filter selections.</p>
+          <button onclick="resetAllFilters()" class="mt-3 px-4 py-1.5 rounded-lg bg-emerald-500 text-navy-950 text-xs font-semibold hover:bg-emerald-400 transition-colors">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Educational & Regulatory Footnote -->
+    <footer class="rounded-2xl bg-slate-100/90 dark:bg-navy-900/90 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-4 text-xs text-slate-600 dark:text-slate-400">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Indian Market Disclosure Cadence & Data Sources</span>
+          </h3>
+          <p class="leading-relaxed">
+            <strong>1. Quarterly Shareholding Patterns (SHP):</strong> Under SEBI LODR Regulation 31, listed companies disclose individual shareholders holding <strong>1% or more</strong> equity within 21 days from the end of each quarter (e.g., Sep 2026 / Q2 FY27). Stakes below 1% are not publicly itemized.<br/>
+            <strong>2. Bulk & Block Deals:</strong> Executed trades exceeding 0.5% of a company's equity on NSE/BSE are reported daily post-market.<br/>
+            <strong>3. Mutual Fund Portfolios:</strong> AMCs disclose complete scheme holdings monthly (within 10 days of month-end) per SEBI/AMFI norms.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>SEBI Market Risk & Prototype Disclaimer</span>
+          </h3>
+          <p class="leading-relaxed">
+            Investments in the securities market are subject to market risks. Read all related documents carefully before investing. <strong>follow</strong> is currently a portfolio intelligence and simulation prototype; historical or disclosed holdings of super-investors and mutual funds do not guarantee future returns and may reflect delayed regulatory filing dates. Automated basket execution will launch in Phase 2 via SEBI-registered broker APIs.
+          </p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-navy-900 dark:text-white lowercase">follow</span>
+          <span>&copy; 2026 follow Technologies India. Built for Indian retail investors.</span>
+        </div>
+        <div class="font-mono">Data Snapshot: Q2 FY27 (Sep 2026) & AMC Nov 2026</div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: COPY-PORTFOLIO SIMULATOR ('Mirror Strategy')                  -->
+  <!-- ===================================================================== -->
+  <div id="simulator-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div class="flex items-center gap-3">
+          <div id="sim-avatar" class="w-10 h-10 rounded-xl bg-navy-900 text-emerald-400 font-bold flex items-center justify-center text-sm"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 id="sim-title" class="text-base sm:text-lg font-bold text-navy-900 dark:text-white">Mirror Strategy</h3>
+              <span id="sim-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold"></span>
+            </div>
+            <p id="sim-subtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+        <button onclick="closeSimulatorModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- Investment Input Box -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="sim-amount-input" class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+              Enter Capital to Allocate (INR)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setSimAmount(25000)" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-colors">₹25,000</button>
+              <button onclick="setSimAmount(50000)" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-colors">₹50,000</button>
+              <button onclick="setSimAmount(100000)" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-colors">₹1,00,000</button>
+              <button onclick="setSimAmount(500000)" class="px-2.5 py-1 text-xs font-mono rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 transition-colors">₹5,00,000</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-lg font-bold text-slate-400 font-mono">₹</span>
+            <input
+              type="number"
+              id="sim-amount-input"
+              value="100000"
+              min="1000"
+              step="1000"
+              oninput="recalculateSimulation()"
+              class="w-full pl-9 pr-4 py-2.5 text-xl font-bold font-mono bg-white dark:bg-navy-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 text-navy-900 dark:text-white tabular-nums"
+            />
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Proportional basket weights are normalized across the investor/fund's core disclosed holdings for simulated rupee allocation.
+          </p>
+        </div>
+
+        <!-- Allocation Breakdown Table -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Simulated Basket Allocation</h4>
+            <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400" id="sim-holdings-count">0 Stocks</span>
+          </div>
+          <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 font-mono uppercase">
+                <tr>
+                  <th class="py-2.5 px-3.5">Stock / Holding</th>
+                  <th class="py-2.5 px-3.5">Sector</th>
+                  <th class="py-2.5 px-3.5 text-right">Basket Wt.</th>
+                  <th class="py-2.5 px-3.5 text-right">Allocation (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="sim-allocation-tbody" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button onclick="closeSimulatorModal()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          Cancel
+        </button>
+        <button onclick="saveSimulatedStrategy()" class="w-full sm:w-auto flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Save Strategy for One-Click Execution (Broker API Phase 2)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CONNECT BROKER PREVIEW (Phase 2 Roadmap)                     -->
+  <!-- ===================================================================== -->
+  <div id="broker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-navy-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h3 class="text-base font-bold">Connect Indian Broker — Phase 2 Preview</h3>
+        </div>
+        <button onclick="closeBrokerModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          Soon, you'll be able to link your existing Indian demat & trading account to execute multi-stock copy-baskets and auto-rebalance whenever new quarterly/monthly disclosures drop.
+        </p>
+
+        <!-- Broker List -->
+        <div class="space-y-2.5">
+          <!-- Zerodha Kite -->
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400 font-bold flex items-center justify-center text-xs font-mono">ZK</div>
+              <div>
+                <div class="text-sm font-bold text-navy-900 dark:text-white">Zerodha Kite Connect</div>
+                <div class="text-[11px] text-slate-500">Basket Orders & OAuth Login</div>
+              </div>
+            </div>
+            <button onclick="notifyBrokerInterest('Zerodha Kite')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-emerald-500 transition-colors">
+              Notify Me
+            </button>
+          </div>
+
+          <!-- Dhan -->
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-xs font-mono">DH</div>
+              <div>
+                <div class="text-sm font-bold text-navy-900 dark:text-white">DhanHQ API</div>
+                <div class="text-[11px] text-slate-500">Zero-fee API & Instant Basket Execution</div>
+              </div>
+            </div>
+            <button onclick="notifyBrokerInterest('Dhan')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-emerald-500 transition-colors">
+              Notify Me
+            </button>
+          </div>
+
+          <!-- Upstox -->
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold flex items-center justify-center text-xs font-mono">UP</div>
+              <div>
+                <div class="text-sm font-bold text-navy-900 dark:text-white">Upstox Uplink API</div>
+                <div class="text-[11px] text-slate-500">Multi-leg Equity Basket Support</div>
+              </div>
+            </div>
+            <button onclick="notifyBrokerInterest('Upstox')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:border-emerald-500 transition-colors">
+              Notify Me
+            </button>
+          </div>
+
+          <!-- Angel One & Groww -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+              <div>
+                <div class="text-xs font-bold text-navy-900 dark:text-white">Angel One</div>
+                <div class="text-[10px] text-slate-500">SmartAPI</div>
+              </div>
+              <button onclick="notifyBrokerInterest('Angel One')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:border-emerald-500">
+                Join
+              </button>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+              <div>
+                <div class="text-xs font-bold text-navy-900 dark:text-white">Groww</div>
+                <div class="text-[10px] text-slate-500">Partner API</div>
+              </div>
+              <button onclick="notifyBrokerInterest('Groww')" class="px-2.5 py-1 rounded-lg bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold hover:border-emerald-500">
+                Join
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-800 dark:text-emerald-300">
+          <strong>Non-Custodial Security:</strong> Your funds and shares always stay in your own CDSL/NSDL demat account. <strong>follow</strong> only transmits user-approved order baskets via official OAuth tokens.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SAVED STRATEGIES & WATCHLIST DRAWER/MODAL                    -->
+  <!-- ===================================================================== -->
+  <div id="saved-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/75 backdrop-blur-sm">
+    <div class="bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-navy-900 dark:text-white">Saved Copy-Strategies & Watchlist</h3>
+        <button onclick="closeSavedStrategiesModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="saved-modal-body" class="p-6 overflow-y-auto space-y-3 flex-1 text-xs">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 flex justify-end">
+        <button onclick="closeSavedStrategiesModal()" class="px-4 py-2 rounded-xl bg-navy-900 dark:bg-emerald-500 text-white dark:text-navy-950 text-xs font-semibold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & INTERACTIVE LOGIC                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Structured Investor & Mutual Fund Profiles Dataset
+    const PROFILES = [
+      {
+        id: 'rekha',
+        name: 'Rekha Jhunjhunwala',
+        type: 'celebrity',
+        badge: 'Celebrity Investor',
+        initials: 'RJ',
+        accentColor: 'bg-indigo-600',
+        netWorthLabel: 'Disclosed Net Worth',
+        netWorth: '₹46,519 Cr',
+        holdingsCount: '26 Stocks',
+        style: 'Concentrated Long-Term Compounders',
+        filingPeriod: 'Sep 2026 (Q2 FY27)',
+        summary: 'Flagship Tata Group & consumer-financial conviction portfolio; selectively trimmed PSU banks & retail in Q2 FY27.',
+        topHoldings: [
+          { name: 'Titan Company', ticker: 'TITAN', sector: 'Consumer Durables', weight: 34.5 },
+          { name: 'Indian Hotels Co.', ticker: 'INDHOTEL', sector: 'Hospitality', weight: 14.2 },
+          { name: 'Star Health & Allied', ticker: 'STARHEALTH', sector: 'Insurance', weight: 11.8 },
+          { name: 'Tata Motors', ticker: 'TATAMOTORS', sector: 'Automobiles', weight: 9.6 },
+          { name: 'Metro Brands', ticker: 'METROBRAND', sector: 'Retail', weight: 7.4 },
+          { name: 'Federal Bank', ticker: 'FEDERALBNK', sector: 'Banking & Finance', weight: 5.5 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Consumer & Retail', pct: 46 },
+          { sector: 'Hospitality', pct: 16 },
+          { sector: 'Financials & Insur.', pct: 21 },
+          { sector: 'Auto & Industrials', pct: 17 }
+        ]
+      },
+      {
+        id: 'kedia',
+        name: 'Vijay Kedia',
+        type: 'celebrity',
+        badge: 'Celebrity Investor',
+        initials: 'VK',
+        accentColor: 'bg-emerald-600',
+        netWorthLabel: 'Disclosed Net Worth',
+        netWorth: '₹1,415 Cr',
+        holdingsCount: '16 Stocks',
+        style: 'SMILE Value Investing (Small-to-Mid)',
+        filingPeriod: 'Sep 2026 (Q2 FY27)',
+        summary: 'High-conviction SME & emerging tech/pharma entries in Sep 2026 including TAC Infosec (9.1%) and Sattrix (8.1%).',
+        topHoldings: [
+          { name: 'Atul Auto', ticker: 'ATULAUTO', sector: 'Automobiles', weight: 22.0 },
+          { name: 'Elecon Engineering', ticker: 'ELECON', sector: 'Capital Goods', weight: 20.5 },
+          { name: 'Sudarshan Chemical', ticker: 'SUDARSCHEM', sector: 'Specialty Chemicals', weight: 18.0 },
+          { name: 'Neuland Laboratories', ticker: 'NEULANDLAB', sector: 'Pharma & Healthcare', weight: 14.5 },
+          { name: 'TAC Infosec', ticker: 'TAC', sector: 'Cybersecurity / IT', weight: 13.0 },
+          { name: 'Websol Energy System', ticker: 'WEBELSOLAR', sector: 'Renewables', weight: 12.0 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Capital Goods & Auto', pct: 43 },
+          { sector: 'Chemicals & Pharma', pct: 32 },
+          { sector: 'Cybersecurity & Tech', pct: 15 },
+          { sector: 'Clean Energy', pct: 10 }
+        ]
+      },
+      {
+        id: 'damani',
+        name: 'Radhakishan Damani',
+        type: 'celebrity',
+        badge: 'Celebrity Investor',
+        initials: 'RD',
+        accentColor: 'bg-sky-600',
+        netWorthLabel: 'Disclosed Net Worth',
+        netWorth: '₹1,67,292 Cr',
+        holdingsCount: '14 Stocks',
+        style: 'Deep Moat Retail & Value',
+        filingPeriod: 'Sep 2026 (Q2 FY27)',
+        summary: 'Anchored by Avenue Supermarts (D-Mart); notable Sep 2026 additions in NSE India (1.6%) and Horizon Industrial Parks.',
+        topHoldings: [
+          { name: 'Avenue Supermarts (D-Mart)', ticker: 'DMART', sector: 'Retail', weight: 76.0 },
+          { name: 'Trent Ltd', ticker: 'TRENT', sector: 'Retail', weight: 7.5 },
+          { name: 'Sundaram Finance', ticker: 'SUNDARMFIN', sector: 'Banking & Finance', weight: 5.5 },
+          { name: 'VST Industries', ticker: 'VSTIND', sector: 'FMCG', weight: 4.5 },
+          { name: 'United Breweries', ticker: 'UBL', sector: 'FMCG', weight: 3.5 },
+          { name: 'Horizon Industrial Parks', ticker: 'HORIZON', sector: 'Logistics & Infra', weight: 3.0 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Organized Retail', pct: 83 },
+          { sector: 'FMCG & Beverages', pct: 8 },
+          { sector: 'Financials & Exchanges', pct: 6 },
+          { sector: 'Industrial Infra', pct: 3 }
+        ]
+      },
+      {
+        id: 'pabrai',
+        name: 'Mohnish Pabrai',
+        type: 'celebrity',
+        badge: 'Global Value Investor',
+        initials: 'MP',
+        accentColor: 'bg-amber-600',
+        netWorthLabel: 'Disclosed India Equity',
+        netWorth: '₹148 Cr',
+        holdingsCount: 'Concentrated',
+        style: 'Concentrated Dhandho Value ("Heads I Win")',
+        filingPeriod: 'Sep 2026 (Q2 FY27)',
+        summary: 'Ultra-concentrated India book centered on Edelweiss Financial Services (~1.54% stake); past holdings included Sunteck & Rain.',
+        topHoldings: [
+          { name: 'Edelweiss Financial Services', ticker: 'EDELWEISS', sector: 'Banking & Finance', weight: 100.0 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Financial Services & Wealth', pct: 100 }
+        ]
+      },
+      {
+        id: 'ppfas',
+        name: 'Parag Parikh Flexi Cap Fund',
+        type: 'fund',
+        badge: 'Mutual Fund (PPFAS)',
+        initials: 'PP',
+        accentColor: 'bg-teal-600',
+        netWorthLabel: 'Scheme AUM',
+        netWorth: '₹1,61,562 Cr',
+        holdingsCount: 'Flexi-Cap + Global',
+        style: 'Value + Global Tech Flexi-Cap (7.29% Cash)',
+        filingPeriod: 'Nov 2026 Monthly AMC',
+        summary: 'Added 390.64L shares of DLF & entered AIA Engineering; exited GE Shipping; holds ~7.29% dry powder cash.',
+        topHoldings: [
+          { name: 'HDFC Bank', ticker: 'HDFCBANK', sector: 'Banking & Finance', weight: 7.75 },
+          { name: 'Power Grid Corp', ticker: 'POWERGRID', sector: 'Utilities', weight: 5.60 },
+          { name: 'ITC Ltd', ticker: 'ITC', sector: 'FMCG', weight: 5.49 },
+          { name: 'Alphabet Inc. (US)', ticker: 'GOOGL', sector: 'Global Tech', weight: 4.85 },
+          { name: 'Microsoft Corp. (US)', ticker: 'MSFT', sector: 'Global Tech', weight: 4.40 },
+          { name: 'Meta Platforms & Amazon', ticker: 'META/AMZN', sector: 'Global Tech', weight: 6.20 },
+          { name: 'DLF Ltd', ticker: 'DLF', sector: 'Real Estate', weight: 3.10 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Indian Banking & Fin.', pct: 28 },
+          { sector: 'US Global Tech', pct: 16 },
+          { sector: 'FMCG, Power & Auto', pct: 34 },
+          { sector: 'Cash & Arbitrage', pct: 7 }
+        ]
+      },
+      {
+        id: 'taurus',
+        name: 'Taurus Large Cap Fund',
+        type: 'fund',
+        badge: 'Mutual Fund (Taurus)',
+        initials: 'TL',
+        accentColor: 'bg-violet-600',
+        netWorthLabel: 'Scheme AUM',
+        netWorth: '₹77.4 Cr',
+        holdingsCount: 'Large-Cap Core',
+        style: 'Large-Cap Quality & Momentum',
+        filingPeriod: 'Nov 2026 Monthly AMC',
+        summary: 'Overweight Banking & Financial Services (~28.3%) and Pharma (~9.3%), led by Divi’s Labs (8.29%) and HDFC Bank (7.61%).',
+        topHoldings: [
+          { name: "Divi's Laboratories", ticker: 'DIVISLAB', sector: 'Pharma & Healthcare', weight: 8.29 },
+          { name: 'HDFC Bank', ticker: 'HDFCBANK', sector: 'Banking & Finance', weight: 7.61 },
+          { name: 'ITC Ltd', ticker: 'ITC', sector: 'FMCG', weight: 6.25 },
+          { name: 'Sigma Advanced Systems', ticker: 'SIGMA', sector: 'Industrials & Tech', weight: 5.90 },
+          { name: 'ICICI Bank', ticker: 'ICICIBANK', sector: 'Banking & Finance', weight: 5.74 }
+        ],
+        sectorBreakdown: [
+          { sector: 'Banking & Financial Svcs', pct: 28.3 },
+          { sector: 'Pharma & Healthcare', pct: 9.3 },
+          { sector: 'FMCG & Consumer', pct: 14.5 },
+          { sector: 'IT & Industrials', pct: 47.9 }
+        ]
+      }
+    ];
+
+    // 2. Comprehensive Transactions Feed Dataset
+    const TRANSACTIONS = [
+      // Vijay Kedia Moves
+      {
+        id: 'tx-1',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'TAC Infosec Ltd',
+        ticker: 'TAC',
+        sector: 'Cybersecurity / IT',
+        action: 'New Buy',
+        changeLabel: '9.10% Fresh Stake',
+        valueNote: 'High-conviction SME Tech Entry',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-2',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'Sattrix Information Security',
+        ticker: 'SATTRIX',
+        sector: 'Cybersecurity / IT',
+        action: 'New Buy',
+        changeLabel: '8.10% Fresh Stake',
+        valueNote: 'New Q2 FY27 Filing Disclosure',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-3',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'Ashutosh Fibre',
+        ticker: 'ASHUTOSH',
+        sector: 'Industrials',
+        action: 'New Buy',
+        changeLabel: '4.70% Fresh Stake',
+        valueNote: 'New Q2 FY27 Filing Disclosure',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-4',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'Mahamaya Lifesciences',
+        ticker: 'MAHAMAYA',
+        sector: 'Pharma & Healthcare',
+        action: 'New Buy',
+        changeLabel: '4.50% Fresh Stake',
+        valueNote: 'New Q2 FY27 Filing Disclosure',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-5',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'Websol Energy System',
+        ticker: 'WEBELSOLAR',
+        sector: 'Renewables',
+        action: 'Stake Increased',
+        changeLabel: '+0.45% Stake Added',
+        valueNote: 'Solar Cell / Module Play',
+        isHotDeal: false
+      },
+      {
+        id: 'tx-6',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'kedia',
+        investorName: 'Vijay Kedia',
+        investorType: 'celebrity',
+        stock: 'Affordable Robotic & Automation',
+        ticker: 'ARAL',
+        sector: 'Capital Goods',
+        action: 'Partial Trim',
+        changeLabel: '-0.85% Trimmed',
+        valueNote: 'Profit Booking in Automation',
+        isHotDeal: false
+      },
+
+      // Radhakishan Damani Moves
+      {
+        id: 'tx-7',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'damani',
+        investorName: 'Radhakishan Damani',
+        investorType: 'celebrity',
+        stock: 'National Stock Exchange of India',
+        ticker: 'NSE (Unlisted)',
+        sector: 'Banking & Finance',
+        action: 'New Buy',
+        changeLabel: '1.60% Stake Disclosed',
+        valueNote: 'Marquee Pre-IPO Exchange Stake',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-8',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'damani',
+        investorName: 'Radhakishan Damani',
+        investorType: 'celebrity',
+        stock: 'Horizon Industrial Parks',
+        ticker: 'HORIZON',
+        sector: 'Logistics & Infra',
+        action: 'New Buy',
+        changeLabel: '1.20% Fresh Stake',
+        valueNote: '~₹157.8 Cr Estimated Deal',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-9',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'damani',
+        investorName: 'Radhakishan Damani',
+        investorType: 'celebrity',
+        stock: 'Avenue Supermarts (D-Mart)',
+        ticker: 'DMART',
+        sector: 'Retail',
+        action: 'Partial Trim',
+        changeLabel: '-0.14% Minor Trim',
+        valueNote: 'Core Holding Still >₹1.25L Cr',
+        isHotDeal: false
+      },
+
+      // Rekha Jhunjhunwala Moves
+      {
+        id: 'tx-10',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'rekha',
+        investorName: 'Rekha Jhunjhunwala',
+        investorType: 'celebrity',
+        stock: 'Baazar Style Retail',
+        ticker: 'STYLEBAAZA',
+        sector: 'Retail',
+        action: 'Partial Trim',
+        changeLabel: '-0.10% Partial Trim',
+        valueNote: 'Post-Listing Marginal Trim',
+        isHotDeal: false
+      },
+      {
+        id: 'tx-11',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'rekha',
+        investorName: 'Rekha Jhunjhunwala',
+        investorType: 'celebrity',
+        stock: 'Canara Bank',
+        ticker: 'CANBK',
+        sector: 'Banking & Finance',
+        action: 'Partial Trim',
+        changeLabel: '-0.22% Trimmed',
+        valueNote: 'PSU Banking Exposure Rebalanced',
+        isHotDeal: false
+      },
+      {
+        id: 'tx-12',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'rekha',
+        investorName: 'Rekha Jhunjhunwala',
+        investorType: 'celebrity',
+        stock: 'Va Tech Wabag',
+        ticker: 'WABAG',
+        sector: 'Utilities',
+        action: 'Partial Trim',
+        changeLabel: '-0.30% Trimmed',
+        valueNote: 'Partial Profit Booking',
+        isHotDeal: false
+      },
+      {
+        id: 'tx-13',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'rekha',
+        investorName: 'Rekha Jhunjhunwala',
+        investorType: 'celebrity',
+        stock: 'Federal Bank',
+        ticker: 'FEDERALBNK',
+        sector: 'Banking & Finance',
+        action: 'Partial Trim',
+        changeLabel: '-0.15% Trimmed',
+        valueNote: 'Core Private Bank Holding',
+        isHotDeal: false
+      },
+
+      // Parag Parikh Flexi Cap Fund Moves
+      {
+        id: 'tx-14',
+        period: 'Sep–Nov 2026 AMC',
+        investorId: 'ppfas',
+        investorName: 'Parag Parikh Flexi Cap Fund',
+        investorType: 'fund',
+        stock: 'DLF Ltd',
+        ticker: 'DLF',
+        sector: 'Real Estate',
+        action: 'Stake Increased',
+        changeLabel: '+390.64 Lakh Shares',
+        valueNote: 'Major Institutional Accumulation',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-15',
+        period: 'Sep–Nov 2026 AMC',
+        investorId: 'ppfas',
+        investorName: 'Parag Parikh Flexi Cap Fund',
+        investorType: 'fund',
+        stock: 'AIA Engineering',
+        ticker: 'AIAENG',
+        sector: 'Capital Goods',
+        action: 'New Buy',
+        changeLabel: 'Fresh Portfolio Entry',
+        valueNote: 'Deployed from Cash Reserve (7.29%)',
+        isHotDeal: true
+      },
+      {
+        id: 'tx-16',
+        period: 'Sep–Nov 2026 AMC',
+        investorId: 'ppfas',
+        investorName: 'Parag Parikh Flexi Cap Fund',
+        investorType: 'fund',
+        stock: 'Great Eastern Shipping Co.',
+        ticker: 'GESHIP',
+        sector: 'Logistics & Infra',
+        action: 'Complete Exit',
+        changeLabel: '100% Position Exited',
+        valueNote: 'Full Exit in Monthly AMC Filing',
+        isHotDeal: false
+      },
+
+      // Mohnish Pabrai Core Disclosure
+      {
+        id: 'tx-17',
+        period: 'Sep 2026 (Q2 FY27)',
+        investorId: 'pabrai',
+        investorName: 'Mohnish Pabrai',
+        investorType: 'celebrity',
+        stock: 'Edelweiss Financial Services',
+        ticker: 'EDELWEISS',
+        sector: 'Banking & Finance',
+        action: 'Stake Increased',
+        changeLabel: '1.54% Held (~₹148 Cr)',
+        valueNote: 'Sole Publicly Disclosed >1% Stake',
+        isHotDeal: false
+      },
+
+      // Taurus Large Cap Fund Core Disclosure
+      {
+        id: 'tx-18',
+        period: 'Nov 2026 AMC',
+        investorId: 'taurus',
+        investorName: 'Taurus Large Cap Fund',
+        investorType: 'fund',
+        stock: "Divi's Laboratories",
+        ticker: 'DIVISLAB',
+        sector: 'Pharma & Healthcare',
+        action: 'Stake Increased',
+        changeLabel: '8.29% Top Weight',
+        valueNote: 'Leads 9.3% Pharma Allocation',
+        isHotDeal: false
+      }
+    ];
+
+    // 3. Application State
+    let state = {
+      category: 'all', // 'all' | 'celebrity' | 'fund' | 'deals'
+      selectedInvestorId: null,
+      searchQuery: '',
+      filterInvestor: 'all',
+      filterAction: 'all',
+      filterSector: 'all',
+      activeSimProfileId: null,
+      savedStrategies: [],
+      watchlistTickers: new Set()
+    };
+
+    // 4. Initialize App on DOM Ready
+    document.addEventListener('DOMContentLoaded', () => {
+      populateSectorDropdown();
+      renderProfiles();
+      applyTransactionFilters();
+    });
+
+    // Populate unique sectors in filter dropdown
+    function populateSectorDropdown() {
+      const sectorSelect = document.getElementById('filter-sector');
+      const sectors = [...new Set(TRANSACTIONS.map(t => t.sector))].sort();
+      sectors.forEach(sec => {
+        const opt = document.createElement('option');
+        opt.value = sec;
+        opt.textContent = sec;
+        sectorSelect.appendChild(opt);
+      });
+    }
+
+    // 5. Render Investor & Fund Cards
+    function renderProfiles() {
+      const grid = document.getElementById('profiles-grid');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filteredProfiles = PROFILES.filter(p => {
+        if (state.category === 'celebrity' && p.type !== 'celebrity') return false;
+        if (state.category === 'fund' && p.type !== 'fund') return false;
+        if (q) {
+          const matchesName = p.name.toLowerCase().includes(q);
+          const matchesStyle = p.style.toLowerCase().includes(q);
+          const matchesHolding = p.topHoldings.some(h => h.name.toLowerCase().includes(q) || h.ticker.toLowerCase().includes(q));
+          return matchesName || matchesStyle || matchesHolding;
+        }
+        return true;
+      });
+
+      grid.innerHTML = filteredProfiles.map(profile => {
+        const isSelected = state.selectedInvestorId === profile.id;
+        const borderClass = isSelected
+          ? 'border-emerald-500 ring-2 ring-emerald-500/25 bg-emerald-500/[0.02] dark:bg-emerald-500/[0.04]'
+          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-navy-900 hover:border-slate-300 dark:hover:border-slate-700';
+
+        // Top 3 holdings chips
+        const topChips = profile.topHoldings.slice(0, 3).map(h =>
+          `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            <span>${h.ticker}</span>
+            <span class="text-slate-400 font-mono">${h.weight}%</span>
+          </span>`
+        ).join('');
+
+        return `
+          <div onclick="selectInvestor('${profile.id}')" class="rounded-2xl border ${borderClass} p-5 shadow-sm transition-all cursor-pointer flex flex-col justify-between group">
+            <div class="space-y-3.5">
+              <!-- Card Top Header -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl ${profile.accentColor} text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">
+                    ${profile.initials}
+                  </div>
+                  <div>
+                    <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${profile.type === 'fund' ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'} font-semibold">
+                      ${profile.badge}
+                    </span>
+                    <h3 class="text-base font-bold text-navy-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      ${profile.name}
+                    </h3>
+                  </div>
+                </div>
+                ${isSelected ? '<span class="text-[11px] font-mono font-bold text-emerald-500">ACTIVE</span>' : ''}
+              </div>
+
+              <!-- Key Metrics Row -->
+              <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-slate-400">${profile.netWorthLabel}</div>
+                  <div class="text-sm font-bold font-mono text-navy-900 dark:text-white tabular-nums mt-0.5">${profile.netWorth}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] font-mono uppercase text-slate-400">Latest Filing</div>
+                  <div class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5">${profile.filingPeriod}</div>
+                </div>
+              </div>
+
+              <!-- Investment Style & Summary -->
+              <div>
+                <div class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">${profile.style}</div>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                  ${profile.summary}
+                </p>
+              </div>
+
+              <!-- Top Holdings Chips -->
+              <div class="space-y-1.5">
+                <div class="text-[10px] font-mono uppercase text-slate-400">Core Holdings</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${topChips}
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Action Buttons -->
+            <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button
+                onclick="event.stopPropagation(); openSimulatorModal('${profile.id}')"
+                class="flex-1 py-2 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-navy-950 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                <span>Mirror Strategy</span>
+              </button>
+              <button
+                onclick="event.stopPropagation(); selectInvestor('${profile.id}')"
+                class="py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              >
+                ${isSelected ? 'Selected' : 'Inspect'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderSelectedProfileDetail();
+    }
+
+    // 6. Select / Deselect Specific Investor Profile
+    function selectInvestor(id) {
+      if (state.selectedInvestorId === id || id === null) {
+        state.selectedInvestorId = null;
+        state.filterInvestor = 'all';
+        document.getElementById('filter-investor').value = 'all';
+        document.getElementById('clear-investor-selection').classList.add('hidden');
+        document.getElementById('active-filter-pill').classList.add('hidden');
+      } else {
+        state.selectedInvestorId = id;
+        state.filterInvestor = id;
+        document.getElementById('filter-investor').value = id;
+        const prof = PROFILES.find(p => p.id === id);
+        document.getElementById('clear-investor-selection').classList.remove('hidden');
+        const pill = document.getElementById('active-filter-pill');
+        pill.textContent = `Filtered: ${prof.name}`;
+        pill.classList.remove('hidden');
+      }
+      renderProfiles();
+      applyTransactionFilters();
+    }
+
+    // Render Deep-Dive Sector & Holdings Panel when an investor is clicked
+    function renderSelectedProfileDetail() {
+      const container = document.getElementById('selected-profile-detail');
+      if (!state.selectedInvestorId) {
+        container.classList.add('hidden');
+        return;
+      }
+      const p = PROFILES.find(item => item.id === state.selectedInvestorId);
+      if (!p) return;
+
+      const sectorColors = ['bg-emerald-500', 'bg-sky-500', 'bg-indigo-500', 'bg-amber-500'];
+
+      const sectorBars = p.sectorBreakdown.map((s, idx) => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="font-medium text-slate-700 dark:text-slate-300">${s.sector}</span>
+            <span class="font-mono font-semibold text-slate-900 dark:text-white">${s.pct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full ${sectorColors[idx % sectorColors.length]} rounded-full" style="width: ${s.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const holdingsRows = p.topHoldings.map(h => `
+        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
+          <div>
+            <span class="font-semibold text-navy-900 dark:text-white">${h.name}</span>
+            <span class="ml-1.5 font-mono text-[11px] text-slate-400">${h.ticker}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] text-slate-500 hidden sm:inline">${h.sector}</span>
+            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">${h.weight}%</span>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-col lg:flex-row justify-between gap-6">
+          <div class="space-y-3 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold">Portfolio X-Ray</span>
+                <h3 class="text-xl font-bold text-navy-900 dark:text-white">${p.name} — Core Holdings & Sector Allocation</h3>
+              </div>
+              <button onclick="openSimulatorModal('${p.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-navy-950 text-xs font-bold shadow-sm transition-colors">
+                Simulate ₹ Allocation &rarr;
+              </button>
+            </div>
+            <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+              ${holdingsRows}
+            </div>
+          </div>
+
+          <div class="lg:w-80 shrink-0 space-y-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sector Exposure</h4>
+            <div class="space-y-3">
+              ${sectorBars}
+            </div>
+          </div>
+        </div>
+      `;
+      container.classList.remove('hidden');
+    }
+
+    // 7. Filter & Render Transactions Feed
+    function applyTransactionFilters() {
+      state.filterInvestor = document.getElementById('filter-investor').value;
+      state.filterAction = document.getElementById('filter-action').value;
+      state.filterSector = document.getElementById('filter-sector').value;
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = TRANSACTIONS.filter(tx => {
+        if (state.category === 'celebrity' && tx.investorType !== 'celebrity') return false;
+        if (state.category === 'fund' && tx.investorType !== 'fund') return false;
+        if (state.category === 'deals' && !tx.isHotDeal) return false;
+
+        if (state.filterInvestor !== 'all' && tx.investorId !== state.filterInvestor) return false;
+        if (state.filterAction !== 'all' && tx.action !== state.filterAction) return false;
+        if (state.filterSector !== 'all' && tx.sector !== state.filterSector) return false;
+
+        if (q) {
+          const matchStock = tx.stock.toLowerCase().includes(q) || tx.ticker.toLowerCase().includes(q);
+          const matchInv = tx.investorName.toLowerCase().includes(q);
+          const matchSec = tx.sector.toLowerCase().includes(q);
+          return matchStock || matchInv || matchSec;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('transactions-tbody');
+      const emptyState = document.getElementById('transactions-empty');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(tx => {
+        // Action Badge styling
+        let badgeStyle = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+        let icon = '▲';
+        if (tx.action === 'Partial Trim') {
+          badgeStyle = 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
+          icon = '▼';
+        } else if (tx.action === 'Complete Exit') {
+          badgeStyle = 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30';
+          icon = '✕';
+        } else if (tx.action === 'New Buy') {
+          badgeStyle = 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold';
+          icon = '★';
+        }
+
+        const isWatched = state.watchlistTickers.has(tx.ticker);
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-mono text-slate-500 dark:text-slate-400">${tx.period}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <button onclick="selectInvestor('${tx.investorId}')" class="text-left group">
+                <div class="text-xs sm:text-sm font-semibold text-navy-900 dark:text-white group-hover:text-emerald-500 transition-colors">${tx.investorName}</div>
+                <div class="text-[10px] font-mono uppercase text-slate-400">${tx.investorType === 'fund' ? 'Mutual Fund' : 'Super Investor'}</div>
+              </button>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="font-bold text-navy-900 dark:text-white text-xs sm:text-sm">${tx.stock}</div>
+              <div class="text-[11px] font-mono text-slate-500">NSE: ${tx.ticker}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                ${tx.sector}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs border ${badgeStyle}">
+                <span class="text-[10px]">${icon}</span>
+                <span>${tx.action}</span>
+              </span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right font-mono text-xs font-semibold ${tx.action.includes('Trim') || tx.action.includes('Exit') ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">
+              ${tx.changeLabel}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right text-xs text-slate-500 dark:text-slate-400">
+              ${tx.valueNote}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button
+                  onclick="toggleWatchlist('${tx.ticker}', '${tx.stock.replace(/'/g, "\\'")}')"
+                  title="Add to Watchlist"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${isWatched ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+                >
+                  ${isWatched ? '★ Watching' : '☆ Watch'}
+                </button>
+                <button
+                  onclick="openSimulatorModal('${tx.investorId}')"
+                  class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-700 dark:text-emerald-300 hover:text-navy-950 text-xs font-semibold transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 8. Category Tabs & Search Handlers
+    function setCategoryFilter(cat) {
+      state.category = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-tab active px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-navy-900 text-white dark:bg-emerald-500 dark:text-navy-950';
+        } else {
+          btn.className = 'cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800';
+        }
+      });
+      renderProfiles();
+      applyTransactionFilters();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (val.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      renderProfiles();
+      applyTransactionFilters();
+    }
+
+    function clearSearch() {
+      document.getElementById('global-search').value = '';
+      handleSearch('');
+    }
+
+    function resetAllFilters() {
+      state.category = 'all';
+      state.selectedInvestorId = null;
+      state.searchQuery = '';
+      state.filterInvestor = 'all';
+      state.filterAction = 'all';
+      state.filterSector = 'all';
+
+      document.getElementById('global-search').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('filter-investor').value = 'all';
+      document.getElementById('filter-action').value = 'all';
+      document.getElementById('filter-sector').value = 'all';
+      document.getElementById('clear-investor-selection').classList.add('hidden');
+      document.getElementById('active-filter-pill').classList.add('hidden');
+
+      setCategoryFilter('all');
+    }
+
+    // 9. Copy-Portfolio Simulator Modal Logic
+    function openSimulatorModal(profileId) {
+      const profile = PROFILES.find(p => p.id === profileId);
+      if (!profile) return;
+
+      state.activeSimProfileId = profileId;
+      document.getElementById('sim-avatar').textContent = profile.initials;
+      document.getElementById('sim-title').textContent = `Mirror ${profile.name}`;
+      document.getElementById('sim-badge').textContent = profile.badge;
+      document.getElementById('sim-subtitle').textContent = `${profile.style} • Based on ${profile.filingPeriod}`;
+      document.getElementById('sim-holdings-count').textContent = `${profile.topHoldings.length} Core Holdings`;
+
+      recalculateSimulation();
+
+      const modal = document.getElementById('simulator-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSimulatorModal() {
+      const modal = document.getElementById('simulator-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setSimAmount(amount) {
+      document.getElementById('sim-amount-input').value = amount;
+      recalculateSimulation();
+    }
+
+    function recalculateSimulation() {
+      const profile = PROFILES.find(p => p.id === state.activeSimProfileId);
+      if (!profile) return;
+
+      const rawAmount = parseFloat(document.getElementById('sim-amount-input').value) || 0;
+      const totalRawWeight = profile.topHoldings.reduce((acc, h) => acc + h.weight, 0);
+
+      const tbody = document.getElementById('sim-allocation-tbody');
+      tbody.innerHTML = profile.topHoldings.map(h => {
+        const normalizedPct = (h.weight / totalRawWeight) * 100;
+        const rupeeAlloc = (normalizedPct / 100) * rawAmount;
+
+        return `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-2.5 px-3.5">
+              <div class="font-semibold text-navy-900 dark:text-white">${h.name}</div>
+              <div class="text-[10px] font-mono text-slate-400">${h.ticker}</div>
+            </td>
+            <td class="py-2.5 px-3.5 text-slate-500 dark:text-slate-400">${h.sector}</td>
+            <td class="py-2.5 px-3.5 text-right font-mono text-slate-600 dark:text-slate-300">${normalizedPct.toFixed(1)}%</td>
+            <td class="py-2.5 px-3.5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+              ₹${rupeeAlloc.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveSimulatedStrategy() {
+      const profile = PROFILES.find(p => p.id === state.activeSimProfileId);
+      const amount = parseFloat(document.getElementById('sim-amount-input').value) || 100000;
+      if (!profile) return;
+
+      state.savedStrategies.push({
+        id: Date.now(),
+        profileName: profile.name,
+        amount: amount,
+        holdingsCount: profile.topHoldings.length,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      updateSavedBadge();
+      closeSimulatorModal();
+      showToast(`Saved "${profile.name}" basket (₹${amount.toLocaleString('en-IN')}) for Phase 2 Broker Execution!`);
+    }
+
+    // 10. Watchlist & Saved Strategies Management
+    function toggleWatchlist(ticker, stockName) {
+      if (state.watchlistTickers.has(ticker)) {
+        state.watchlistTickers.delete(ticker);
+        showToast(`Removed ${stockName} (${ticker}) from watchlist.`);
+      } else {
+        state.watchlistTickers.add(ticker);
+        showToast(`Added ${stockName} (${ticker}) to watchlist.`);
+      }
+      updateSavedBadge();
+      applyTransactionFilters();
+    }
+
+    function updateSavedBadge() {
+      const total = state.savedStrategies.length + state.watchlistTickers.size;
+      document.getElementById('saved-count-badge').textContent = total;
+    }
+
+    function openSavedStrategiesModal() {
+      const body = document.getElementById('saved-modal-body');
+      if (state.savedStrategies.length === 0 && state.watchlistTickers.size === 0) {
+        body.innerHTML = `
+          <div class="text-center py-8 text-slate-500">
+            <p class="font-semibold text-slate-700 dark:text-slate-300">No saved baskets or watched stocks yet.</p>
+            <p class="mt-1">Click "Mirror Strategy" on any investor/fund or "Watch" on any transaction to build your list.</p>
+          </div>
+        `;
+      } else {
+        let html = '';
+        if (state.savedStrategies.length > 0) {
+          html += `<div class="font-mono text-[11px] uppercase text-emerald-600 dark:text-emerald-400 font-bold">Simulated Copy-Baskets (${state.savedStrategies.length})</div>`;
+          html += state.savedStrategies.map(s => `
+            <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between">
+              <div>
+                <div class="font-bold text-navy-900 dark:text-white">${s.profileName}</div>
+                <div class="text-[11px] text-slate-500">${s.holdingsCount} stocks • Saved at ${s.timestamp}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono font-bold text-emerald-600 dark:text-emerald-400">₹${s.amount.toLocaleString('en-IN')}</div>
+                <div class="text-[10px] font-mono text-slate-400">READY FOR API</div>
+              </div>
+            </div>
+          `).join('');
+        }
+        if (state.watchlistTickers.size > 0) {
+          html += `<div class="font-mono text-[11px] uppercase text-amber-600 dark:text-amber-400 font-bold pt-2">Watched Stocks (${state.watchlistTickers.size})</div>`;
+          html += `<div class="flex flex-wrap gap-2">` + [...state.watchlistTickers].map(t => `
+            <span class="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-mono font-semibold">
+              ★ ${t}
+            </span>
+          `).join('') + `</div>`;
+        }
+        body.innerHTML = html;
+      }
+
+      const modal = document.getElementById('saved-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSavedStrategiesModal() {
+      const modal = document.getElementById('saved-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 11. Broker Modal & Theme Toggle
+    function openBrokerModal() {
+      const modal = document.getElementById('broker-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBrokerModal() {
+      const modal = document.getElementById('broker-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function notifyBrokerInterest(brokerName) {
+      showToast(`You're on the priority waitlist for ${brokerName} one-click API execution!`);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // Custom Toast Notification System
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-navy-900 dark:bg-slate-800 text-white text-xs font-medium shadow-xl border border-emerald-500/40 max-w-sm transition-all transform translate-y-0 opacity-100';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+  </script>
+</body>
+</html>
